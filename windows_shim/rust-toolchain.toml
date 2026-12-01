@@ -3,4 +3,4 @@
 # CI job in .github/workflows/verify-windows-shim.yml rebuilds the shim and
 # fails if the result differs from what is committed. Bump this and regenerate
 # the binaries (`py release.py`) in the same change.
-channel = "nightly-2026-08-15"
+channel = "nightly-2026-09-24"
