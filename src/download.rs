@@ -224,14 +224,14 @@ fn verify_artifact(
         HashAlgorithm::Blake3 => {
             let mut hasher = blake3::Hasher::new();
             io::copy(&mut file, &mut hasher).map(|size_in_bytes| {
-                let digest = format!("{}", hasher.finalize().to_hex());
+                let digest = format!("{}", blake3::Hasher::finalize(&hasher).to_hex());
                 (size_in_bytes, digest)
             })
         }
         HashAlgorithm::Sha256 => {
-            let mut hasher = Sha256::new();
+            let mut hasher = digest_io::IoWrapper(Sha256::new());
             io::copy(&mut file, &mut hasher).map(|size_in_bytes| {
-                let digest = format!("{:x}", hasher.finalize());
+                let digest = hex::encode(hasher.0.finalize());
                 (size_in_bytes, digest)
             })
         }

@@ -141,7 +141,7 @@ fn run_subcommand_impl(subcommand: &Subcommand, args: &mut ArgsOs) -> anyhow::Re
             let mut file = fs_ctx::file_open(file_arg)?;
             let mut hasher = blake3::Hasher::new();
             io::copy(&mut file, &mut hasher)?;
-            let hex_digest = format!("{}", hasher.finalize().to_hex());
+            let hex_digest = format!("{}", blake3::Hasher::finalize(&hasher).to_hex());
             println!("{}", hex_digest);
         }
 
@@ -285,9 +285,9 @@ Learn more at {}
             let file_arg = take_exactly_one_arg(args)?;
             // TODO: read from stdin if file_arg is `-`
             let mut file = fs_ctx::file_open(file_arg)?;
-            let mut hasher = Sha256::new();
+            let mut hasher = digest_io::IoWrapper(Sha256::new());
             io::copy(&mut file, &mut hasher)?;
-            let hex_digest = format!("{:x}", hasher.finalize());
+            let hex_digest = hex::encode(hasher.0.finalize());
             println!("{}", hex_digest);
         }
     }
