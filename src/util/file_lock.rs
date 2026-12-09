@@ -141,6 +141,17 @@ impl FileLock {
         inner(path.as_ref())
     }
 
+    /// Whether this holds a lock. [`FileLock::default`] holds none: callers
+    /// use it when locking is not available.
+    #[cfg_attr(
+        not(dotslash_internal),
+        expect(dead_code, reason = "only used by the internal release")
+    )]
+    #[must_use]
+    pub fn is_held(&self) -> bool {
+        self.file.is_some()
+    }
+
     /// The descriptor holding the lock, if one is held.
     #[cfg(unix)]
     #[cfg_attr(
