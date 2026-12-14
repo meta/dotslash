@@ -465,7 +465,6 @@ dependencies = [
  "digest-io",
  "dirs",
  "dunce",
- "filetime",
  "flate2",
  "hex",
  "jsonc-parser",

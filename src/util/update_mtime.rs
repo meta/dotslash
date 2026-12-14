@@ -8,10 +8,11 @@
  * above-listed licenses.
  */
 
+use std::fs::File;
+use std::fs::OpenOptions;
 use std::io;
 use std::path::Path;
-
-use filetime::FileTime;
+use std::time::SystemTime;
 
 /// Update the file/directory mtime to now.
 ///
@@ -20,5 +21,21 @@ use filetime::FileTime;
 /// atime which is why we update the mtime. But this doesn't work on
 /// Windows sometimes.
 pub fn update_mtime(path: &Path) -> io::Result<()> {
-    filetime::set_file_mtime(path, FileTime::now())
+    open(path)?.set_modified(SystemTime::now())
+}
+
+#[cfg(unix)]
+fn open(path: &Path) -> io::Result<File> {
+    File::open(path).or_else(|_| OpenOptions::new().write(true).open(path))
+}
+
+#[cfg(windows)]
+fn open(path: &Path) -> io::Result<File> {
+    use std::os::windows::fs::OpenOptionsExt;
+
+    const FILE_FLAG_BACKUP_SEMANTICS: u32 = 0x0200_0000;
+    OpenOptions::new()
+        .write(true)
+        .custom_flags(FILE_FLAG_BACKUP_SEMANTICS)
+        .open(path)
 }
