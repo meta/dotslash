@@ -32,7 +32,7 @@ liblzma = { version = "0.4.9", features = ["parallel", "static"] }
 rand = "0.10.3"
 serde = { version = "1.0.230", features = ["derive", "rc"] }
 serde_json = "1.0.157"
-sha2 = "0.11.0"
+sha2 = "0.11.3"
 tar = "0.4.46"
 tempfile = "3.27.0"
 thiserror = "2.0.21"
