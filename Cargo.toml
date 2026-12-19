@@ -20,7 +20,7 @@ harness = false
 
 [dependencies]
 anyhow = "1.0.105"
-blake3 = { version = "=1.8.6", features = ["mmap", "rayon", "traits-preview"] }
+blake3 = { version = "=1.8.9", features = ["mmap", "rayon", "traits-preview"] }
 bzip2 = "0.6.1"
 digest-io = "0.1.0"
 dirs = "7.0"
