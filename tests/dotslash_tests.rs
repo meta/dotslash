@@ -560,7 +560,7 @@ Your DotSlash cache is: [DOTSLASH_CACHE_DIR]
 dotslash also has these special experimental commands:
   dotslash --help                   Print this message
   dotslash --version                Print the version of dotslash
-  dotslash -- b3sum FILE            Compute blake3 hash
+  dotslash -- b3sum FILE            Compute BLAKE3 hash (- for stdin)
   dotslash -- clean                 Clean dotslash cache
   dotslash -- create-url-entry URL  Generate \"http\" provider entry
   dotslash -- cache-dir             Print path to the cache directory
@@ -574,7 +574,7 @@ dotslash also has these special experimental commands:
                                     Print where the artifact would be cached,
                                     without fetching it
   dotslash -- parse DOTSLASH_FILE   Parse the dotslash file
-  dotslash -- sha256 FILE           Compute sha256 sum of the file
+  dotslash -- sha256 FILE           Compute SHA-256 hash (- for stdin)
 
 Learn more at https://dotslash-cli.com
 ";
@@ -728,6 +728,20 @@ fn b3sum_command_ok() -> anyhow::Result<()> {
         .code(0)
         .stderr_eq("")
         .stdout_eq("824ecff042b9ac68a33ea5ee027379a09f3da1d5a47f29fc52072809a204db87\n");
+
+    Ok(())
+}
+
+#[test]
+fn b3sum_command_stdin() -> anyhow::Result<()> {
+    DotslashTestEnv::try_new()?
+        .dotslash_command()
+        .args(["--", "b3sum", "-"])
+        .stdin(b"a\0\xffb\n".to_vec())
+        .assert()
+        .code(0)
+        .stderr_eq("")
+        .stdout_eq("23f96ee3e981b6fe19ab9914734174643fc9fae03dd5d5c95e8bdba30fa66391\n");
 
     Ok(())
 }
@@ -1352,6 +1366,20 @@ fn sha256_command_ok() -> anyhow::Result<()> {
         .code(0)
         .stderr_eq("")
         .stdout_eq("52aa28f4f276bdd9a103fcd7f74f97f2bffc52dd816b887952f791b39356b08e\n");
+
+    Ok(())
+}
+
+#[test]
+fn sha256_command_stdin() -> anyhow::Result<()> {
+    DotslashTestEnv::try_new()?
+        .dotslash_command()
+        .args(["--", "sha256", "-"])
+        .stdin(b"a\0\xffb\n".to_vec())
+        .assert()
+        .code(0)
+        .stderr_eq("")
+        .stdout_eq("27fd70b258ce276708648b3a6c4e866c200348cf12a041523f561a3a7c294000\n");
 
     Ok(())
 }
