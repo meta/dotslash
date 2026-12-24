@@ -62,6 +62,14 @@ pub fn download_artifact<P: ProviderFactory>(
     let file_lock = acquire_download_lock_for_artifact(artifact_location)
         .context("failed to get artifact lock")?;
 
+    // Callers only get here after finding the artifact missing, but another
+    // process may have fetched it while we were blocked on the lock. Without
+    // this check, N concurrent cold invocations serialize on the lock and each
+    // download the artifact in turn.
+    if artifact_location.executable.exists() {
+        return Ok(());
+    }
+
     // Record warnings: only reported if no provider succeeds.
     let mut warnings = vec![];
 
