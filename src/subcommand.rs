@@ -136,11 +136,8 @@ pub fn run_subcommand(subcommand: Subcommand, args: &mut ArgsOs) -> Result<(), S
 fn run_subcommand_impl(subcommand: &Subcommand, args: &mut ArgsOs) -> anyhow::Result<()> {
     match subcommand {
         Subcommand::B3Sum => {
-            let file_arg = take_exactly_one_arg(args)?;
-            // TODO: read from stdin if file_arg is `-`
-            let mut file = fs_ctx::file_open(file_arg)?;
             let mut hasher = blake3::Hasher::new();
-            io::copy(&mut file, &mut hasher)?;
+            hash_input(args, &mut hasher)?;
             let hex_digest = format!("{}", blake3::Hasher::finalize(&hasher).to_hex());
             println!("{}", hex_digest);
         }
@@ -256,7 +253,7 @@ Your DotSlash cache is: {}
 dotslash also has these special experimental commands:
   dotslash --help                   Print this message
   dotslash --version                Print the version of dotslash
-  dotslash -- b3sum FILE            Compute blake3 hash
+  dotslash -- b3sum FILE            Compute BLAKE3 hash (- for stdin)
   dotslash -- clean                 Clean dotslash cache
   dotslash -- create-url-entry URL  Generate "http" provider entry
   dotslash -- cache-dir             Print path to the cache directory
@@ -270,7 +267,7 @@ dotslash also has these special experimental commands:
                                     Print where the artifact would be cached,
                                     without fetching it
   dotslash -- parse DOTSLASH_FILE   Parse the dotslash file
-  dotslash -- sha256 FILE           Compute sha256 sum of the file
+  dotslash -- sha256 FILE           Compute SHA-256 hash (- for stdin)
 
 Learn more at {}
 "#,
@@ -282,16 +279,23 @@ Learn more at {}
         }
 
         Subcommand::Sha256 => {
-            let file_arg = take_exactly_one_arg(args)?;
-            // TODO: read from stdin if file_arg is `-`
-            let mut file = fs_ctx::file_open(file_arg)?;
             let mut hasher = digest_io::IoWrapper(Sha256::new());
-            io::copy(&mut file, &mut hasher)?;
+            hash_input(args, &mut hasher)?;
             let hex_digest = hex::encode(hasher.0.finalize());
             println!("{}", hex_digest);
         }
     }
 
+    Ok(())
+}
+
+fn hash_input(args: &mut ArgsOs, hasher: &mut impl io::Write) -> anyhow::Result<()> {
+    let file_arg = take_exactly_one_arg(args)?;
+    if file_arg == "-" {
+        io::copy(&mut io::stdin().lock(), hasher)?;
+    } else {
+        io::copy(&mut fs_ctx::file_open(file_arg)?, hasher)?;
+    }
     Ok(())
 }
 
