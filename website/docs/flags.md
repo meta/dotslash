@@ -48,6 +48,14 @@ $ dotslash -- cache-dir
 | `parse DOTSLASH_FILE`  | parses `DOTSLASH_FILE` and prints the data as pure JSON to stdout                    |
 | `sha256 FILE`          | prints the SHA-256 hash of `FILE`                                                    |
 
+For `b3sum` and `sha256`, pass `-` as `FILE` to read from standard input.
+Use `./-` to read a file named `-` in the current directory.
+
+```shell
+$ printf abc | dotslash -- sha256 -
+ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad
+```
+
 ## Environment Variables
 
 The `DOTSLASH_CACHE` environment variable can be used to override the default
